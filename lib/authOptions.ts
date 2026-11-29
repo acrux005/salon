@@ -16,13 +16,21 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Hasło", type: "password" },
         loginAs: { label: "Login as", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
         const email = credentials.email.toLowerCase().trim();
         const loginAs = credentials.loginAs?.trim() as LoginIntent | undefined;
         try {
           const emailKey = "login:" + email;
           if (!tryConsume(emailKey, 10, 15 * 60 * 1000)) return null;
+          const xff = req?.headers?.["x-forwarded-for"];
+          const ip =
+            (typeof xff === "string" ? xff.split(",")[0]?.trim() : undefined) ||
+            (typeof req?.headers?.["x-real-ip"] === "string"
+              ? req.headers["x-real-ip"]
+              : undefined) ||
+            "unknown";
+          if (!tryConsume(`login:ip:${ip}`, 40, 15 * 60 * 1000)) return null;
           return authorizeCredentials(email, credentials.password, loginAs || undefined);
         } catch {
           return null;

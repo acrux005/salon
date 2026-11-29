@@ -6,15 +6,19 @@ import type { StaffRecord } from "@/lib/skinmatch/staffDb";
 
 type Option = { label: string; staffId: string | null };
 
+type WorkingHoursDay = { open: string; close: string };
+
 export function KalendarzStaffSelector({
   clinicSlug,
   staff,
   noOrderDays = [],
+  workingHours = null,
 }: {
   clinicSlug: string;
   clinicCosmoStaffId?: number | null;
   staff: StaffRecord[];
   noOrderDays?: string[];
+  workingHours?: WorkingHoursDay[] | null;
 }) {
   const options: Option[] = [{ label: "Wszyscy pracownicy", staffId: null }];
   staff.forEach((s) => {
@@ -51,6 +55,7 @@ export function KalendarzStaffSelector({
         clinicSlug={clinicSlug}
         staffId={effectiveStaffId}
         noOrderDays={noOrderDays}
+        workingHours={workingHours}
       />
     </>
   );

@@ -10,11 +10,17 @@ interface ClinicContactModalProps {
 }
 
 export function ClinicContactModal({ open, onClose }: ClinicContactModalProps) {
-  const { profile, sidebar } = useClinicData();
+  const { profile, sidebar, claimed } = useClinicData();
 
   if (!open) return null;
 
   const hasPhone = sidebar.telHref && sidebar.telHref !== "#";
+  const publicAddress =
+    claimed === false
+      ? profile.city || sidebar.address
+      : sidebar.address && sidebar.address !== "—"
+        ? sidebar.address
+        : null;
 
   return (
     <>
@@ -63,17 +69,17 @@ export function ClinicContactModal({ open, onClose }: ClinicContactModalProps) {
               </div>
             </div>
           )}
-          {sidebar.address && sidebar.address !== "—" && (
+          {publicAddress ? (
             <div className="flex items-start gap-3">
               <MapPin className="h-5 w-5 shrink-0 text-pink-500" aria-hidden />
               <div>
-                <p className="text-[13px] font-medium text-[#6F5E64]">Adres</p>
-                <p className="font-[var(--font-sans)] text-[15px] text-[#1F1A1C]">
-                  {sidebar.address}
+                <p className="text-[13px] font-medium text-[#6F5E64]">
+                  {claimed === false ? "Miejscowość" : "Adres"}
                 </p>
+                <p className="font-[var(--font-sans)] text-[15px] text-[#1F1A1C]">{publicAddress}</p>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
         <div className="mt-8 flex flex-col gap-3">
           {sidebar.ctaBookHref && (

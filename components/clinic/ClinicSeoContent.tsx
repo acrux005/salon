@@ -31,11 +31,7 @@ export function ClinicSeoContent({
             dostępne w naszej bazie. Profil nie został jeszcze potwierdzony przez właściciela,
             dlatego zakres usług i pozostałe dane mogą być niepełne lub nieaktualne.
           </p>
-          {legalName ? (
-            <p className="mt-3 text-[14px] leading-relaxed text-[#6F5E64]">
-              <span className="font-medium text-[#1F1A1C]">Nazwa rejestrowa:</span> {legalName}
-            </p>
-          ) : null}
+          {/* RODO: nie publikujemy imienia/nazwiska z nazwy rejestrowej na nieprzejętych profilach */}
         </div>
       </section>
     );

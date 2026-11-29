@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       title: "Strony internetowe Kołobrzeg | Rafał Kowalkowski, ODART",
       description:
-        "Strony, aplikacje i opieka IT. Rafał Kowalkowski, Kołobrzeg, od 2008. biuro@odart.pl",
+        "Strony i sklepy internetowe, aplikacje i systemy dla firm oraz obsługa IT i monitoring. Rafał Kowalkowski — Kołobrzeg i współpraca zdalna, od 2008 roku.",
       keywords: [
         "aplikacje webowe",
         "strony internetowe Kołobrzeg",

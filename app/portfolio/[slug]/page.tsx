@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ClinicHeader } from "@/components/clinic/ClinicHeader";
 import { Footer } from "@/components/Footer";
 import { portfolioProducts } from "@/lib/productPages";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const PORTFOLIO_SLUGS = ["regulacja-brwi"];
 
@@ -55,7 +56,7 @@ export default function PortfolioSlugPage({ params }: Props) {
       {faqSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqSchema) }}
         />
       )}
       <ClinicHeader />

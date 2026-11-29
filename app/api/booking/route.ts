@@ -4,11 +4,16 @@ import { getClinicBySlugAsync } from "@/lib/skinmatch/clinics";
 import { getPrisma } from "@/lib/db";
 import { sendBookingEmails } from "@/lib/email";
 import { createNotification } from "@/lib/notificationsDb";
+import { getClientIp } from "@/lib/contactAntiSpam";
+import { tryConsume } from "@/lib/rateLimit";
 
 /**
  * POST /api/booking
  * Zapisuje rezerwację w Next (ClinicBooking). Wymagany staffId = Staff.id z panelu gabinetu.
  */
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
 
 type BookingBody = {
   clinicSlug: string;
@@ -28,6 +33,12 @@ function getWeekdayIndex(dateStr: string): number {
   return jsDay === 0 ? 6 : jsDay - 1;
 }
 
+function timeToMinutes(t: string): number {
+  const [h, m] = t.split(":").map((x) => parseInt(x, 10));
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return NaN;
+  return h * 60 + m;
+}
+
 function parseBody(body: unknown): BookingBody | null {
   if (!body || typeof body !== "object") return null;
   const o = body as Record<string, unknown>;
@@ -35,17 +46,27 @@ function parseBody(body: unknown): BookingBody | null {
   const date = typeof o.date === "string" ? o.date.trim() : "";
   const time = typeof o.time === "string" ? o.time.trim() : "";
   if (!clinicSlug || !date || !time) return null;
-  const treatmentId = typeof o.treatmentId === "string" ? o.treatmentId.trim() : undefined;
-  const treatmentName = typeof o.treatmentName === "string" ? o.treatmentName.trim() : undefined;
+  if (!DATE_RE.test(date) || !TIME_RE.test(time)) return null;
+  const treatmentId = typeof o.treatmentId === "string" ? o.treatmentId.trim().slice(0, 120) : undefined;
+  const treatmentName =
+    typeof o.treatmentName === "string" ? o.treatmentName.trim().slice(0, 200) : undefined;
   const staffId = typeof o.staffId === "string" ? o.staffId.trim() || undefined : undefined;
-  const name = typeof o.name === "string" ? o.name.trim() : undefined;
-  const email = typeof o.email === "string" ? o.email.trim() : undefined;
-  const phone = typeof o.phone === "string" ? o.phone.trim() : undefined;
+  const name = typeof o.name === "string" ? o.name.trim().slice(0, 120) : undefined;
+  const email = typeof o.email === "string" ? o.email.trim().slice(0, 200) : undefined;
+  const phone = typeof o.phone === "string" ? o.phone.trim().slice(0, 40) : undefined;
   return { clinicSlug, date, time, treatmentId, treatmentName, staffId, name, email, phone };
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    if (!tryConsume(`booking:ip:${ip}`, 20, 15 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Zbyt wiele rezerwacji. Spróbuj ponownie za kilka minut." },
+        { status: 429 }
+      );
+    }
+
     const raw = await request.json().catch(() => null);
     const body = parseBody(raw);
     if (!body) {
@@ -75,6 +96,17 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+    if (dayHours?.open && dayHours?.close) {
+      const slot = timeToMinutes(body.time);
+      const open = timeToMinutes(dayHours.open);
+      const close = timeToMinutes(dayHours.close);
+      if (!Number.isFinite(slot) || slot < open || slot >= close) {
+        return NextResponse.json(
+          { error: "Wybrana godzina jest poza godzinami pracy gabinetu." },
+          { status: 400 }
+        );
+      }
+    }
 
     const prisma = getPrisma();
     let staffIdToUse = body.staffId;
@@ -97,6 +129,22 @@ export async function POST(request: NextRequest) {
     });
     if (!staff) {
       return NextResponse.json({ error: "Nie znaleziono pracownika." }, { status: 400 });
+    }
+
+    const duplicate = await prisma.clinicBooking.findFirst({
+      where: {
+        staffId: staff.id,
+        date: body.date,
+        time: body.time,
+        status: { not: "cancelled" },
+      },
+      select: { id: true },
+    });
+    if (duplicate) {
+      return NextResponse.json(
+        { error: "Ten termin jest już zajęty. Wybierz inną godzinę." },
+        { status: 409 }
+      );
     }
 
     const confirmToken = randomBytes(24).toString("base64url");

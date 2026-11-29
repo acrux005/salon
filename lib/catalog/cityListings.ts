@@ -44,12 +44,14 @@ export function completenessScore(listing: Pick<CityListing, "claimed" | "phone"
 
 export function toCityListing(clinic: ClinicRecord, claimed: boolean): CityListing {
   const categories = inferBeautyCategories(clinic.name);
+  // Niezweryfikowane: nie publikujemy ulicy z CEIDG (tylko miasto w UI).
+  const street = claimed ? clinic.kontakt?.address : undefined;
   const listing: CityListing = {
     id: clinic.id,
     slug: clinic.slug,
     name: clinic.name,
     city: clinic.city,
-    address: clinic.kontakt?.address,
+    address: street,
     phone: clinic.kontakt?.phone,
     website: clinic.kontakt?.website,
     avatarUrl: clinic.avatarUrl,

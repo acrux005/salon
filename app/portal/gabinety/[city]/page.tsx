@@ -5,6 +5,7 @@ import { getAllClinicRecordsAsync } from "@/lib/skinmatch/clinics";
 import { ClinicList } from "@/components/portal/ClinicList";
 import { formatCityLocativePhrase, shouldIndexCityPage } from "@/lib/portalCitySeo";
 import { buildCitySeoMeta } from "@/lib/cityPageSeo";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 import { ChevronRight } from "lucide-react";
 
 type Props = { params: Promise<{ city: string }> };
@@ -91,7 +92,7 @@ export default async function GabinetyCityPage({ params }: Props) {
   return (
     <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       {jsonLd ? (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }} />
       ) : null}
       <nav aria-label="Nawigacja breadcrumb" className="mb-6">
         <ol

@@ -4,14 +4,20 @@
 
 PKD 2025: 9621Z fryzjerstwo, 9622Z kosmetyka, 9623Z manicure/pedicure(+).
 
+WAŻNE (freeze 2026-11):
+  Już wgrane salony NIE są synchronizowane z CEIDG (brak UPDATE name/slug/opis/kontakt).
+  Skrypt co najwyżej INSERT-uje nowe firmy — i tylko z flagą --allow-new-inserts.
+  Kill-switch: data/ceidg-import.disabled (gdy istnieje → exit 0, nic nie robi).
+
 Usage:
-  python3 scripts/import-ceidg-beauty-woj.py Zachodniopomorskie
-  nohup python3 ... Zachodniopomorskie >> /tmp/import-salon-zp.log 2>&1 &
+  python3 scripts/import-ceidg-beauty-woj.py Zachodniopomorskie --allow-new-inserts
+  nohup python3 ... Zachodniopomorskie --allow-new-inserts >> /tmp/import-salon-zp.log 2>&1 &
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -28,6 +34,10 @@ API = "https://dane.biznes.gov.pl/api/ceidg/v3/firmy"
 PKDS = ("9621Z", "9622Z", "9623Z")
 LIMIT = 25
 SLEEP_S = 1.2
+
+# Istniejące rekordy Clinic: zero syncu z CEIDG (nigdy UPDATE).
+EXISTING_CLINICS_FROZEN = True
+FREEZE_FLAG = Path("/www/wwwroot/salon.odart.pl/data/ceidg-import.disabled")
 
 # Miasta per województwo (katalog beauty) — rozszerzone vs. sam rejestracja
 WOJ_CITIES: dict[str, list[str]] = {
@@ -53,6 +63,18 @@ PROTECTED_SLUGS = {
     "gabinet-a", "gabinet-b", "gabinet-c", "gabinet-d", "gabinet-f", "gabinet-g",
     "masaze-kolobrzeg", "odkryj-blask", "beauty-kolobrzeg",
     "strona-kosmetyczki", "salon", "salon-demo",
+    # RODO: zachowaj zanonimizowany slug marki (bez imienia/nazwiska)
+    "icehair-gdansk",
+}
+
+# CEIDG id / NIP — nie twórz ponownie profilu z danymi osobowymi po anonimizacji RODO
+RODO_SUPPRESS_CEIDG_IDS = {
+    "7BDE9529-6467-4676-A321-95D40B5D4D30",  # ICEHAIR GDAŃSK (Hanna Kovalova — art. 17/21)
+    "A14E165F-D4C1-4275-8227-50F188C20984",  # Studio Paznokci Jowita Ożdżońska Bydgoszcz — art. 17/21
+}
+RODO_SUPPRESS_NIPS = {
+    "5833481807",
+    "9531049593",  # Studio Paznokci Jowita Ożdżońska
 }
 
 DROP_RE = re.compile(
@@ -253,15 +275,29 @@ def ensure_columns(conn: sqlite3.Connection) -> None:
 
 
 def insert_firms(conn: sqlite3.Connection, firms: dict, dry_run: bool) -> dict:
+    """Tylko INSERT nowych. Istniejące Clinic (ceidgId/nip/name+city) — zawsze skip, zero UPDATE."""
+    assert EXISTING_CLINICS_FROZEN, "existing clinics must stay frozen"
     existing_nips: set[str] = set()
     existing_ceidg: set[str] = set()
     existing_name_city: set[str] = set()
-    for r in conn.execute("SELECT name, city, nip, ceidgId FROM Clinic"):
+    existing_slugs: set[str] = set()
+    for r in conn.execute("SELECT slug, name, city, nip, ceidgId, kontakt FROM Clinic"):
         existing_name_city.add(f"{fold(r['name'])}|{fold(r['city'])}")
+        existing_slugs.add(str(r["slug"]))
         if r["nip"]:
             existing_nips.add(str(r["nip"]).strip())
         if r["ceidgId"]:
             existing_ceidg.add(str(r["ceidgId"]).strip())
+        # frozen / RODO w JSON → traktuj jak zablokowane do ponownego wstawienia
+        try:
+            k = json.loads(r["kontakt"] or "{}")
+        except json.JSONDecodeError:
+            k = {}
+        if isinstance(k, dict) and (k.get("ceidgFrozen") or k.get("rodoAnonymized")):
+            if r["ceidgId"]:
+                existing_ceidg.add(str(r["ceidgId"]).strip())
+            if r["nip"]:
+                existing_nips.add(str(r["nip"]).strip())
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     inserted = published = skipped = dropped = uncertain = 0
@@ -274,6 +310,12 @@ def insert_firms(conn: sqlite3.Connection, firms: dict, dry_run: bool) -> dict:
         owner = f.get("wlasciciel") or {}
         nip = str(owner.get("nip") or "").strip()
         fid = str(f.get("id") or "").strip()
+        if fid and fid in RODO_SUPPRESS_CEIDG_IDS:
+            skipped += 1
+            continue
+        if nip and nip in RODO_SUPPRESS_NIPS:
+            skipped += 1
+            continue
         if fid and fid in existing_ceidg:
             skipped += 1
             continue
@@ -295,19 +337,31 @@ def insert_firms(conn: sqlite3.Connection, firms: dict, dry_run: bool) -> dict:
 
         city_slug = fold(city).replace(" ", "-")[:24] or "pl"
         slug = unique_slug(conn, f"{slugify(name)}-{city_slug}")
+        if slug in existing_slugs or slug in PROTECTED_SLUGS:
+            skipped += 1
+            continue
         address = format_address(addr, city)
         desc = (
             f"{name} — salon / gabinet beauty w {city}. "
             "Informacje na podstawie publicznych danych CEIDG. "
             "Profil niepotwierdzony — właściciel może go przejąć w Salon Odart."
         )
-        kontakt = json.dumps({"address": address}, ensure_ascii=False)
+        kontakt = json.dumps(
+            {
+                "address": address,
+                "ceidgFrozen": True,
+                "ceidgFrozenAt": now,
+                "ceidgSync": "never",
+            },
+            ensure_ascii=False,
+        )
         cid = "c" + secrets.token_hex(12)
         if dry_run:
             inserted += 1
             published += 1
             by_city[city] = by_city.get(city, 0) + 1
             continue
+        # Świadomie tylko INSERT — żadnego UPDATE Clinic.
         conn.execute(
             """
             INSERT INTO Clinic (
@@ -326,6 +380,7 @@ def insert_firms(conn: sqlite3.Connection, firms: dict, dry_run: bool) -> dict:
         published += 1
         by_city[city] = by_city.get(city, 0) + 1
         existing_name_city.add(key)
+        existing_slugs.add(slug)
         if nip:
             existing_nips.add(nip)
         if fid:
@@ -351,8 +406,30 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--db", default=DB)
     ap.add_argument("--insert-only", action="store_true")
+    ap.add_argument(
+        "--allow-new-inserts",
+        action="store_true",
+        help="Wymagane do INSERT nowych firm. Istniejące salony i tak nigdy nie są aktualizowane.",
+    )
     ap.add_argument("--cities", default="", help="CSV override listy miast")
     args = ap.parse_args()
+
+    if FREEZE_FLAG.exists() or os.environ.get("CEIDG_IMPORT_DISABLED", "").strip() in {"1", "true", "yes"}:
+        print(
+            f"CEIDG import DISABLED ({FREEZE_FLAG} / CEIDG_IMPORT_DISABLED). "
+            "Istniejące salony bez syncu. Abort.",
+            flush=True,
+        )
+        raise SystemExit(0)
+
+    if not args.allow_new_inserts and not args.dry_run:
+        print(
+            "Freeze: istniejące salony nie synchronizują się z CEIDG. "
+            "Aby dodać WYŁĄCZNIE nowe firmy: dodaj --allow-new-inserts. Abort.",
+            flush=True,
+        )
+        raise SystemExit(0)
+
     woj = args.wojewodztwo.strip()
     cities = [c.strip() for c in args.cities.split(",") if c.strip()]
     if not cities:

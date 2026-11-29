@@ -191,6 +191,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${ODART_BASE}/o-mnie/`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
       { url: `${ODART_BASE}/uslugi/`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
       { url: `${ODART_BASE}/pozycjonowanie-seo/`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.75 },
+      { url: `${ODART_BASE}/portfolio/`, changeFrequency: "monthly" as const, priority: 0.85 },
       ...odartMarketingEntries(now),
     ];
   }

@@ -82,11 +82,12 @@ export function OdartHomePage() {
           <div className="relative z-10 mx-auto max-w-6xl px-4 py-20 lg:py-28 lg:px-6">
             <p className="text-sm font-medium uppercase tracking-wide text-odart-accent">Kołobrzeg · od 2008</p>
             <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Strony internetowe i aplikacje
+              Strony i sklepy, aplikacje oraz obsługa IT
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-300">
-              Nazywam się Rafał Kowalkowski. Od 2008 robię strony i aplikacje: Fotoferia, zamówienia jedzenia, panele.
-              WordPress, gdy ktoś sam ma zmieniać treści.
+              Pomagam firmom sprzedawać online i usprawniać codzienną pracę. Tworzę strony i sklepy internetowe,
+              aplikacje i systemy na zamówienie. Zapewniam też obsługę IT, sieci i monitoring w Kołobrzegu i okolicach.
+              Nazywam się Rafał Kowalkowski — działam od 2008 roku.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
@@ -118,12 +119,12 @@ export function OdartHomePage() {
               Strony WWW i IT
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-2xl font-bold text-white sm:text-3xl">
-              Strony i opieka IT
+              Wybierz, czego potrzebuje Twoja firma
             </p>
-            <div className="mt-12 grid gap-8 lg:grid-cols-2">
+            <div className="mt-12 grid gap-8 lg:grid-cols-3">
               <article className="flex flex-col rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-8 lg:p-10">
                 <p className="text-xs font-medium uppercase tracking-wider text-odart-accent">Strony WWW</p>
-                <h3 className="mt-3 text-xl font-bold text-white sm:text-2xl">Strona firmowa</h3>
+                <h3 className="mt-3 text-xl font-bold text-white sm:text-2xl">Strony i sklepy internetowe</h3>
                 <p className="mt-4 text-sm leading-relaxed text-neutral-400">
                   Wizytówka, gabinet albo sklep. Formularz, telefon i mail na wierzchu. WordPress albo Next.js, zależnie
                   od tego, czy potem sami będziecie zmieniać teksty.
@@ -151,10 +152,21 @@ export function OdartHomePage() {
                 </Link>
               </article>
               <article className="flex flex-col rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-8 lg:p-10">
-                <p className="text-xs font-medium uppercase tracking-wider text-odart-accent">IT dla firm i hoteli</p>
-                <h3 className="mt-3 text-xl font-bold text-white sm:text-2xl">Komputery i sieć</h3>
+                <p className="text-xs font-medium uppercase tracking-wider text-odart-accent">Aplikacje i systemy</p>
+                <h3 className="mt-3 text-xl font-bold text-white sm:text-2xl">Mniej ręcznej pracy</h3>
                 <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-                  Opieka IT, Wi-Fi w hotelach, awarie. Kołobrzeg, Koszalin albo zdalny pulpit. Jeden numer — Rafał
+                  Panele dla pracowników i klientów, rezerwacje, zamówienia i raporty.
+                  Łączę systemy przez API, aby dane nie wymagały wielokrotnego przepisywania.
+                </p>
+                <Link href={`${SITE}/produkt/panele-i-systemy-dla-firm/`} className="mt-8 inline-flex items-center font-semibold text-odart-accent hover:text-orange-300">
+                  Zobacz systemy dla firm <ChevronRight className="ml-1 h-5 w-5" aria-hidden />
+                </Link>
+              </article>
+              <article className="flex flex-col rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-8 lg:p-10">
+                <p className="text-xs font-medium uppercase tracking-wider text-odart-accent">IT dla firm i hoteli</p>
+                <h3 className="mt-3 text-xl font-bold text-white sm:text-2xl">Obsługa IT i monitoring</h3>
+                <p className="mt-4 text-sm leading-relaxed text-neutral-400">
+                  Opieka IT, Wi-Fi w hotelach, awarie i kamery. Kołobrzeg, Koszalin albo zdalny pulpit. Jeden numer — Rafał
                   Kowalkowski, 695 432 415.
                 </p>
                 <ul className="mt-6 space-y-2 text-sm text-neutral-500">
@@ -236,7 +248,7 @@ export function OdartHomePage() {
               />
             </div>
             <div>
-              <p className="text-sm font-medium uppercase tracking-wide text-odart-accent">17 lat</p>
+              <p className="text-sm font-medium uppercase tracking-wide text-odart-accent">Doświadczenie od 2008 roku</p>
               <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">Z Kołobrzegu, od 2008</h2>
               <p className="mt-6 text-neutral-400 leading-relaxed">
                 fotoferia.pl robię od 2008. Potem doszły sklepy, panele, zamówienia jedzenia, harmonogramy. Teraz głównie

@@ -39,6 +39,15 @@ export default async function PanelKalendarzPage() {
               ? "Wybierz pracownika, aby zobaczyć jego kalendarz. Oznacz wizytę jako zrealizowaną lub anuluj."
               : "Wizyty z kalendarza gabinetu. Oznacz jako zrealizowaną lub anuluj."}
           </p>
+          {staff.length === 0 && (
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 font-[var(--font-sans)] text-[14px] text-amber-900">
+              Brak pracowników w panelu — dodaj osobę w{" "}
+              <Link href="/portal/panel/ustawienia" className="font-medium underline hover:no-underline">
+                ustawieniach
+              </Link>
+              , żeby przypisywać wizyty do kosmetyczki.
+            </p>
+          )}
 
           <div className="mt-8">
             <CalendarOrPhoneOnly
@@ -50,9 +59,14 @@ export default async function PanelKalendarzPage() {
                   clinicSlug={clinic.slug}
                   staff={staff}
                   noOrderDays={clinic.kontakt?.noOrderDays ?? []}
+                  workingHours={clinic.workingHours ?? null}
                 />
               ) : (
-                <PanelKalendarzClient clinicSlug={clinic.slug} noOrderDays={clinic.kontakt?.noOrderDays ?? []} />
+                <PanelKalendarzClient
+                  clinicSlug={clinic.slug}
+                  noOrderDays={clinic.kontakt?.noOrderDays ?? []}
+                  workingHours={clinic.workingHours ?? null}
+                />
               )}
             </CalendarOrPhoneOnly>
           </div>

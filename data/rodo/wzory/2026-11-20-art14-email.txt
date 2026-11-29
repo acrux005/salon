@@ -1,0 +1,57 @@
+Temat: Informacja o danych w katalogu salon.odart.pl — {{NAZWA}}
+
+Dzień dobry,
+
+piszemy w sprawie danych związanych z działalnością „{{NAZWA}}” ({{MIASTO}}),
+które mogą być widoczne w katalogu gabinetów na stronie salon.odart.pl.
+
+1. Administrator
+ODART Rafał Kowalkowski, ul. Makowskiego 3, 78-100 Kołobrzeg, NIP 5791020696.
+Kontakt: biuro@odart.pl, tel. 695 432 415.
+
+2. Skąd mamy dane i jakie
+Dane nie zostały pozyskane bezpośrednio od Państwa. Pochodzą z publicznie
+dostępnych źródeł — w szczególności z Centralnej Ewidencji i Informacji
+o Działalności Gospodarczej (CEIDG). Mogą obejmować nazwę działalności /
+gabinetu, miejscowość oraz — jeśli figurowały w źródłach — publiczny telefon,
+e-mail lub adres WWW. Identyfikatory rejestrowe (np. NIP, identyfikator CEIDG)
+służą nam głównie wewnętrznie (m.in. do blokady ponownej publikacji po usunięciu).
+
+Na profilu niepotwierdzonym przez właściciela nie publikujemy pełnego adresu
+ulicznego z CEIDG — tylko miejscowość, dopóki lokalizacja gabinetu nie zostanie
+potwierdzona.
+
+Aktualny profil (jeśli jest opublikowany):
+{{URL_PROFIL}}
+
+3. Cel i podstawa
+Cel: prowadzenie katalogu gabinetów kosmetycznych, ułatwienie klientom znalezienia
+lokalu oraz umożliwienie korekty, usunięcia albo przejęcia profilu przez właściciela.
+Podstawa: art. 6 ust. 1 lit. f RODO — prawnie uzasadniony interes administratora.
+Ta wiadomość nie jest ofertą handlową usług ODART.
+
+4. Odbiorcy
+Dane opublikowane w katalogu są dostępne w serwisie, a w konsekwencji mogą być
+odczytywane także przez wyszukiwarki internetowe. Przetwarzanie techniczne może
+obejmować dostawców hostingu / utrzymania IT w zakresie niezbędnym do działania strony.
+
+5. Okres
+Dane katalogowe — dopóki służą celowi katalogu albo do skutecznego sprzeciwu /
+usunięcia / ustalenia, że działalność nie istnieje.
+
+6. Prawa
+Przysługuje Państwu prawo dostępu, sprostowania, usunięcia, ograniczenia
+przetwarzania, sprzeciwu oraz skargi do Prezesa Urzędu Ochrony Danych Osobowych.
+
+Aby poprawić dane albo poprosić o usunięcie wizytówki (bez zakładania konta
+i bez zakupu usługi):
+{{URL_ZGLOS}}
+albo napisz na: biuro@odart.pl
+(w temacie warto podać nazwę gabinetu / NIP / link do profilu).
+
+Pełna klauzula informacyjna:
+{{URL_KLAUZULA}}
+
+Z poważaniem,
+ODART Rafał Kowalkowski
+biuro@odart.pl

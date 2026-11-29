@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   return {
     title: {
-      absolute: "Strony internetowe Kołobrzeg od 1200 zł | wycena w 24h | ODART",
+      absolute: "Strony internetowe Kołobrzeg od 1200 zł | ODART",
     },
     description:
       "Szukasz stron internetowych w Kołobrzegu? Wizytówka od 1200 zł, strona firmowa od 2500 zł. Lokalnie od 2008 — Rafał Kowalkowski. Zadzwoń 695 432 415.",

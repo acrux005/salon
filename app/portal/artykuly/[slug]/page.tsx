@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HeaderPortal } from "@/components/portal/HeaderPortal";
 import { FooterPortal } from "@/components/portal/FooterPortal";
 import { PORTAL_LOCALE } from "@/content/portalLocale";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE_URL = "https://salon.odart.pl";
 
@@ -1717,7 +1718,7 @@ export default async function ArticlePage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
       />
       <HeaderPortal />
       <main>

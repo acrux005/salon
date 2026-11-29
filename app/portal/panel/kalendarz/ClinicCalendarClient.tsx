@@ -31,14 +31,37 @@ const STATUS_LABELS: Record<string, string> = {
   archived: "Archiwum",
 };
 
-const TIME_SLOTS = (() => {
+type WorkingHoursDay = { open: string; close: string };
+
+/** Pn=0 … Nd=6 (jak w API booking). */
+function getWeekdayIndex(dateStr: string): number {
+  const d = new Date(`${dateStr}T12:00:00`);
+  const jsDay = d.getDay();
+  return jsDay === 0 ? 6 : jsDay - 1;
+}
+
+function timeToMinutes(t: string): number {
+  const [h, m] = t.split(":").map((x) => parseInt(x, 10));
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return NaN;
+  return h * 60 + m;
+}
+
+/** Sloty co 30 min od open włącznie do close wyłącznie. */
+function buildSlotsBetween(open: string, close: string): string[] {
+  const start = timeToMinutes(open);
+  const end = timeToMinutes(close);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return [];
   const out: string[] = [];
-  for (let h = 8; h <= 20; h++) {
-    out.push(`${String(h).padStart(2, "0")}:00`);
-    if (h < 20) out.push(`${String(h).padStart(2, "0")}:30`);
+  for (let m = start; m < end; m += 30) {
+    const hh = String(Math.floor(m / 60)).padStart(2, "0");
+    const mm = String(m % 60).padStart(2, "0");
+    out.push(`${hh}:${mm}`);
   }
   return out;
-})();
+}
+
+/** Fallback gdy brak godzin pracy w profilu — nie używać jako oferty domyślnej przy ustawionych godzinach. */
+const FALLBACK_TIME_SLOTS = buildSlotsBetween("08:00", "20:30");
 
 function getDaysInMonth(year: number, month: number): (Date | null)[] {
   const first = new Date(year, month, 1);
@@ -51,18 +74,20 @@ function getDaysInMonth(year: number, month: number): (Date | null)[] {
   return days;
 }
 
-type ServiceItem = { id: number; name: string; duration?: number; price?: number | null };
-type StaffItem = { id: number; name: string; phone?: string | null };
+type ServiceItem = { id: string; name: string; duration?: number; price?: number | null };
+type StaffItem = { id: string; name: string; phone?: string | null };
 
 export function ClinicCalendarClient({
   clinicSlug,
   staffIdParam,
   noOrderDays = [],
+  workingHours = null,
   onAfterUpdate,
 }: {
   clinicSlug: string;
   staffIdParam?: string;
   noOrderDays?: string[];
+  workingHours?: WorkingHoursDay[] | null;
   onAfterUpdate?: () => void;
 }) {
   const router = useRouter();
@@ -85,12 +110,13 @@ export function ClinicCalendarClient({
     phone: "",
     date: "",
     time: "09:00",
-    serviceId: "" as number | "",
-    staffId: "" as number | "",
+    serviceId: "" as string | "",
+    staffId: "" as string | "",
   });
   const [addNewClient, setAddNewClient] = useState(false);
+  const [servicesLoading, setServicesLoading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ date: "", time: "09:00", name: "", phone: "", serviceId: "" as number | "" });
+  const [editForm, setEditForm] = useState({ date: "", time: "09:00", name: "", phone: "", serviceId: "" as string | "" });
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [blockOpen, setBlockOpen] = useState(false);
@@ -136,16 +162,54 @@ export function ClinicCalendarClient({
     fetchCalendar();
   }, [fetchCalendar]);
 
+  const slotsForDate = useCallback(
+    (dateStr: string): string[] => {
+      if (!dateStr) return FALLBACK_TIME_SLOTS;
+      const day = workingHours?.[getWeekdayIndex(dateStr)];
+      if (!day?.open || !day?.close) {
+        // Jawnie zamknięte lub brak godzin na ten dzień.
+        if (workingHours && workingHours.length > 0) return [];
+        return FALLBACK_TIME_SLOTS;
+      }
+      return buildSlotsBetween(day.open, day.close);
+    },
+    [workingHours]
+  );
+
   const loadServicesAndStaff = useCallback(() => {
-    const staffUrl = clinicSlug ? `${BASE}/api/booking/staff?clinic_slug=${encodeURIComponent(clinicSlug)}` : `${BASE}/api/booking/staff`;
-    Promise.all([
-      fetch(`${BASE}/api/booking/services`).then((r) => r.json()),
-      fetch(staffUrl).then((r) => r.json()),
-    ]).then(([sRes, stRes]) => {
-      if (sRes?.items) setServices(sRes.items);
-      if (stRes?.items) setStaff(stRes.items);
-    }).catch(() => {});
-  }, [clinicSlug]);
+    if (!clinicSlug) {
+      setServices([]);
+      setStaff([]);
+      return;
+    }
+    setServicesLoading(true);
+    const treatmentsUrl = `${BASE}/api/booking/clinic-treatments?clinicSlug=${encodeURIComponent(clinicSlug)}${
+      staffIdParam ? `&staffId=${encodeURIComponent(staffIdParam)}` : ""
+    }`;
+    const staffUrl = `${BASE}/api/booking/staff?clinic_slug=${encodeURIComponent(clinicSlug)}`;
+    Promise.all([fetch(treatmentsUrl).then((r) => r.json()), fetch(staffUrl).then((r) => r.json())])
+      .then(([sRes, stRes]) => {
+        const raw = Array.isArray(sRes?.items) ? sRes.items : [];
+        setServices(
+          raw.map((t: { id?: string | number; nazwa?: string; name?: string }) => ({
+            id: String(t.id ?? ""),
+            name: String(t.nazwa ?? t.name ?? ""),
+          })).filter((t: ServiceItem) => t.id && t.name)
+        );
+        const staffRaw = Array.isArray(stRes?.items) ? stRes.items : [];
+        setStaff(
+          staffRaw.map((s: { id?: string | number; name?: string }) => ({
+            id: String(s.id ?? ""),
+            name: String(s.name ?? ""),
+          })).filter((s: StaffItem) => s.id && s.name)
+        );
+      })
+      .catch(() => {
+        setServices([]);
+        setStaff([]);
+      })
+      .finally(() => setServicesLoading(false));
+  }, [clinicSlug, staffIdParam]);
 
   useEffect(() => {
     if (!addOpen) return;
@@ -159,15 +223,18 @@ export function ClinicCalendarClient({
   }, [editOpen, loadServicesAndStaff]);
 
   const openAddModal = () => {
+    const date = now.toISOString().slice(0, 10);
+    const slots = slotsForDate(date);
     setAddForm({
       name: "",
       phone: "",
-      date: now.toISOString().slice(0, 10),
-      time: "09:00",
+      date,
+      time: slots[0] ?? "",
       serviceId: "",
-      staffId: "",
+      staffId: staffIdParam ?? "",
     });
     setAddNewClient(false);
+    setAddError(null);
     setAddOpen(true);
   };
 
@@ -183,9 +250,19 @@ export function ClinicCalendarClient({
       setAddError("Uzupełnij telefon nowej klientki.");
       return;
     }
+    const availableSlots = slotsForDate(addForm.date);
+    if (availableSlots.length === 0) {
+      setAddError("Gabinet jest zamknięty w tym dniu. Wybierz inny termin.");
+      return;
+    }
+    if (!availableSlots.includes(addForm.time)) {
+      setAddError("Wybrana godzina jest poza godzinami pracy gabinetu.");
+      return;
+    }
     setAddSubmitting(true);
     setAddError(null);
     try {
+      const selectedService = services.find((s) => s.id === addForm.serviceId);
       const res = await fetch(`${BASE}/api/booking`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -195,8 +272,10 @@ export function ClinicCalendarClient({
           time: addForm.time,
           name,
           phone: phone || "-",
-          ...(addForm.serviceId !== "" && { serviceId: addForm.serviceId }),
-          staffId: addForm.staffId !== "" ? addForm.staffId : (staffIdParam ?? undefined),
+          ...(selectedService
+            ? { treatmentId: selectedService.id, treatmentName: selectedService.name }
+            : {}),
+          staffId: addForm.staffId !== "" ? String(addForm.staffId) : (staffIdParam ?? undefined),
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -316,17 +395,18 @@ export function ClinicCalendarClient({
   const openBlockModal = () => {
     const today = new Date();
     const dateStr = viewDay ?? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    setBlockForm({ date: dateStr, time: "09:00", wholeDay: false, timeFrom: "08:00", timeTo: "18:00" });
+    const slots = slotsForDate(dateStr);
+    const open = slots[0] ?? "09:00";
+    const closeExclusive = slots.length > 0
+      ? (() => {
+          const last = slots[slots.length - 1];
+          const m = timeToMinutes(last) + 30;
+          return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+        })()
+      : "17:00";
+    setBlockForm({ date: dateStr, time: open, wholeDay: false, timeFrom: open, timeTo: closeExclusive });
     setBlockError(null);
     setBlockOpen(true);
-  };
-
-  /** Zwraca listę slotów co 30 min od timeFrom do timeTo (bez timeTo). */
-  const getSlotsBetween = (timeFrom: string, timeTo: string): string[] => {
-    const idxFrom = TIME_SLOTS.indexOf(timeFrom);
-    const idxTo = TIME_SLOTS.indexOf(timeTo);
-    if (idxFrom === -1 || idxTo === -1 || idxFrom >= idxTo) return [];
-    return TIME_SLOTS.slice(idxFrom, idxTo);
   };
 
   const submitBlock = async (e: React.FormEvent) => {
@@ -643,7 +723,15 @@ export function ClinicCalendarClient({
                 <input
                   type="date"
                   value={addForm.date}
-                  onChange={(e) => setAddForm((f) => ({ ...f, date: e.target.value }))}
+                  onChange={(e) => {
+                    const date = e.target.value;
+                    const slots = slotsForDate(date);
+                    setAddForm((f) => ({
+                      ...f,
+                      date,
+                      time: slots.includes(f.time) ? f.time : (slots[0] ?? ""),
+                    }));
+                  }}
                   className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
                   required
                 />
@@ -654,37 +742,62 @@ export function ClinicCalendarClient({
                   value={addForm.time}
                   onChange={(e) => setAddForm((f) => ({ ...f, time: e.target.value }))}
                   className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                  disabled={slotsForDate(addForm.date).length === 0}
                 >
-                  {TIME_SLOTS.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
+                  {slotsForDate(addForm.date).length === 0 ? (
+                    <option value="">— zamknięte —</option>
+                  ) : (
+                    slotsForDate(addForm.date).map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))
+                  )}
                 </select>
               </label>
               <label className="block">
                 <span className="mb-1 block text-[14px] font-medium text-[#6F5E64]">💆 Zabieg</span>
                 <select
-                  value={addForm.serviceId === "" ? "" : addForm.serviceId}
-                  onChange={(e) => setAddForm((f) => ({ ...f, serviceId: e.target.value === "" ? "" : Number(e.target.value) }))}
+                  value={addForm.serviceId}
+                  onChange={(e) => setAddForm((f) => ({ ...f, serviceId: e.target.value }))}
                   className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                  disabled={servicesLoading || services.length === 0}
                 >
-                  <option value="">— wybierz zabieg —</option>
+                  <option value="">
+                    {servicesLoading
+                      ? "Ładowanie…"
+                      : services.length === 0
+                        ? "— brak oferty gabinetu —"
+                        : "— wybierz zabieg —"}
+                  </option>
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
+                {!servicesLoading && services.length === 0 && (
+                  <p className="mt-1 text-[13px] text-[#6F5E64]">
+                    Oferta zabiegów jest pusta — uzupełnij ją w ustawieniach oferty gabinetu.
+                  </p>
+                )}
               </label>
               <label className="block">
                 <span className="mb-1 block text-[14px] font-medium text-[#6F5E64]">👩‍⚕️ Kosmetyczka</span>
                 <select
-                  value={addForm.staffId === "" ? "" : addForm.staffId}
-                  onChange={(e) => setAddForm((f) => ({ ...f, staffId: e.target.value === "" ? "" : Number(e.target.value) }))}
+                  value={addForm.staffId}
+                  onChange={(e) => setAddForm((f) => ({ ...f, staffId: e.target.value }))}
                   className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                  disabled={staff.length === 0}
                 >
-                  <option value="">— wybierz —</option>
+                  <option value="">
+                    {staff.length === 0 ? "— brak pracowników —" : "— wybierz —"}
+                  </option>
                   {staff.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
+                {staff.length === 0 && (
+                  <p className="mt-1 text-[13px] text-[#6F5E64]">
+                    Brak pracowników w panelu — dodaj osobę w ustawieniach, żeby przypisywać wizyty.
+                  </p>
+                )}
               </label>
               <div className="flex gap-2 pt-2">
                 <button
@@ -755,10 +868,15 @@ export function ClinicCalendarClient({
                     value={blockForm.time}
                     onChange={(e) => setBlockForm((f) => ({ ...f, time: e.target.value }))}
                     className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                    disabled={slotsForDate(blockForm.date).length === 0}
                   >
-                    {TIME_SLOTS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
+                    {slotsForDate(blockForm.date).length === 0 ? (
+                      <option value="">— zamknięte —</option>
+                    ) : (
+                      slotsForDate(blockForm.date).map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))
+                    )}
                   </select>
                 </label>
               )}
@@ -938,7 +1056,15 @@ export function ClinicCalendarClient({
                 <input
                   type="date"
                   value={editForm.date}
-                  onChange={(e) => setEditForm((f) => ({ ...f, date: e.target.value }))}
+                  onChange={(e) => {
+                    const date = e.target.value;
+                    const slots = slotsForDate(date);
+                    setEditForm((f) => ({
+                      ...f,
+                      date,
+                      time: slots.includes(f.time) ? f.time : (slots[0] ?? ""),
+                    }));
+                  }}
                   className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
                   required
                 />
@@ -949,10 +1075,15 @@ export function ClinicCalendarClient({
                   value={editForm.time}
                   onChange={(e) => setEditForm((f) => ({ ...f, time: e.target.value }))}
                   className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                  disabled={slotsForDate(editForm.date).length === 0}
                 >
-                  {TIME_SLOTS.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
+                  {slotsForDate(editForm.date).length === 0 ? (
+                    <option value="">— zamknięte —</option>
+                  ) : (
+                    slotsForDate(editForm.date).map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))
+                  )}
                 </select>
               </label>
               {String(selected.item.id).startsWith("cb-") ? (
@@ -963,11 +1094,14 @@ export function ClinicCalendarClient({
                 <label className="block">
                   <span className="mb-1 block text-[14px] font-medium text-[#6F5E64]">Zabieg</span>
                   <select
-                    value={editForm.serviceId === "" ? "" : editForm.serviceId}
-                    onChange={(e) => setEditForm((f) => ({ ...f, serviceId: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    value={editForm.serviceId}
+                    onChange={(e) => setEditForm((f) => ({ ...f, serviceId: e.target.value }))}
                     className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[15px] focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                    disabled={services.length === 0}
                   >
-                    <option value="">— wybierz —</option>
+                    <option value="">
+                      {services.length === 0 ? "— brak oferty gabinetu —" : "— wybierz —"}
+                    </option>
                     {services.map((s) => (
                       <option key={s.id} value={s.id}>{s.name}</option>
                     ))}

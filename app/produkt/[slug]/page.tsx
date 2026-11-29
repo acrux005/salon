@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { OdartWcStoreProductPage } from "@/components/odart/OdartWcStoreProductPage";
 import { isOdartMainHost } from "@/lib/odartSite";
 import { fetchOdartWcStoreProductBySlug, stripHtmlToText } from "@/lib/odartWordpress";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 type ProductContent = {
   name: string;
@@ -393,7 +394,7 @@ function SalonProductPage({ params }: Props) {
       {faqSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqSchema) }}
         />
       )}
       <ClinicHeader />

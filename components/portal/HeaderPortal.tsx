@@ -44,8 +44,9 @@ export function HeaderPortal() {
       if (userMenuRef.current?.contains(target)) return;
       setUserMenuOpen(false);
     }
-    document.addEventListener("mousedown", onOutsideClick);
-    return () => document.removeEventListener("mousedown", onOutsideClick);
+    // `click` (nie mousedown): unikamy zamykania menu przed onClick „Wyloguj”.
+    document.addEventListener("click", onOutsideClick);
+    return () => document.removeEventListener("click", onOutsideClick);
   }, []);
 
   const role = (session?.user as { role?: string })?.role;
@@ -145,9 +146,14 @@ export function HeaderPortal() {
                       )}
                       <button
                         type="button"
-                        onClick={() => {
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onClick={async (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           setUserMenuOpen(false);
-                          signOut({ callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/portal` });
+                          await signOut({
+                            callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/portal`,
+                          });
                         }}
                         className="block w-full px-4 py-2.5 text-left font-[var(--font-sans)] text-[13px] font-medium text-[#6F5E64] hover:bg-neutral-50"
                       >
@@ -218,9 +224,12 @@ export function HeaderPortal() {
               </Link>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async (e) => {
+                  e.preventDefault();
                   setMobileOpen(false);
-                  signOut({ callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/portal` });
+                  await signOut({
+                    callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/portal`,
+                  });
                 }}
                 className="px-6 py-4 text-left font-[var(--font-sans)] text-[15px] font-medium text-[#6F5E64] transition-colors hover:bg-neutral-50"
               >

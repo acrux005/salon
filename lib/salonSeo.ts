@@ -58,6 +58,23 @@ export function getSalonMarketingRedirect(request: NextRequest): NextResponse | 
   return NextResponse.redirect(dest, 301);
 }
 
+/** 301 z odart.pl → salon.odart.pl dla katalogu beauty (portal / zabiegi). */
+export function getOdartSalonPortalRedirect(request: NextRequest): NextResponse | null {
+  const host = request.headers.get("host") ?? "";
+  const h = host.split(":")[0]?.toLowerCase() ?? "";
+  if (h !== "odart.pl" && h !== "www.odart.pl") return null;
+  const { pathname, search } = request.nextUrl;
+  if (
+    pathname !== "/portal" &&
+    !pathname.startsWith("/portal/") &&
+    pathname !== "/zabiegi" &&
+    !pathname.startsWith("/zabiegi/")
+  ) {
+    return null;
+  }
+  return NextResponse.redirect(new URL(`${pathname}${search}`, `${SALON_SITE_URL}/`), 301);
+}
+
 export function getSalonSitemapBase(base: string, now: Date): MetadataRoute.Sitemap {
   const b = base.replace(/\/$/, "");
   const b2bLandings: MetadataRoute.Sitemap = SALON_B2B_LANDING_PATHS.map((path) => ({

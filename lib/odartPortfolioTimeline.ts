@@ -15,12 +15,12 @@ export type PortfolioTimelineEntry = {
  */
 export const ODART_PORTFOLIO_TIMELINE: PortfolioTimelineEntry[] = [
   {
-    id: "tablica",
-    label: "Produkt",
-    title: "Tablica — ogłoszenia w całej Polsce",
+    id: "polanki",
+    label: "Realizacja",
+    title: "Polanki Aqua — apartamenty Kołobrzeg",
     description:
-      "Marketplace ogłoszeń (rzeczy, usługi, praca): chat, escrow PayU, dostawy InPost/Orlen, porównywarka, AI i i18n PL/EN.",
-    href: "https://odart.pl/project/tablica/",
+      "Strona inwestycji deweloperskiej: oferty apartamentów, atrakcje kompleksu i kontakt do biura sprzedaży (polanki.pl).",
+    href: "https://polanki.pl/",
   },
   {
     id: "salon",

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { ShowcaseLanding } from "@/lib/gabinet/showcaseLandings";
 import { GabLink } from "@/components/gabinetPlatform/GabLink";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 function initials(name: string) {
   return name
@@ -53,7 +54,7 @@ export function GabShowcaseLanding({ landing }: { landing: ShowcaseLanding }) {
 
   return (
     <main className="pb-24 sm:pb-0">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }} />
 
       <section className="relative overflow-hidden border-b border-sky-200 bg-gradient-to-br from-sky-50 via-white to-cyan-50">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-16">

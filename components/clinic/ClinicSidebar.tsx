@@ -153,6 +153,16 @@ export function ClinicSidebar() {
               Nie mamy jeszcze danych umożliwiających kontakt z gabinetem.
             </p>
           )}
+          {(sidebar as { website?: string }).website ? (
+            <a
+              href={(sidebar as { website?: string }).website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full rounded-full border border-neutral-200 py-3 text-center font-[var(--font-sans)] text-[14px] font-medium text-[#1F1A1C] hover:bg-neutral-50"
+            >
+              Strona / rezerwacja online
+            </a>
+          ) : null}
           {clinicSlug ? (
             <p className="text-center text-[13px] leading-relaxed text-[#4a3f42]">
               Prowadzisz ten gabinet?{" "}
@@ -279,8 +289,8 @@ export function ClinicSidebar() {
               </p>
               {claimed === false ? (
                 <p className="mt-1 pl-6 font-[var(--font-sans)] text-[12px] text-neutral-400">
-                  Adres z danych rejestrowych (CEIDG) — może być adresem do doręczeń, niekoniecznie
-                  miejscem wizyt.
+                  Podajemy miejscowość. Pełny adres z CEIDG nie jest publikowany, dopóki właściciel
+                  nie potwierdzi lokalizacji gabinetu.
                 </p>
               ) : null}
             </div>

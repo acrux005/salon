@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
 import { CLIENT_ROLE } from "@/lib/auth";
@@ -29,6 +29,8 @@ import { getPortalCitySlug } from "@/content/portalCities";
 import { ClinicUnverifiedNotice } from "@/components/clinic/ClinicUnverifiedNotice";
 import { isClinicClaimed } from "@/lib/catalogListingServer";
 import { splitCatalogClinicName } from "@/lib/catalog/clinicDisplayName";
+import { resolveClinicSlugRedirect } from "@/lib/catalog/clinicSlugRedirects";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 /** Wyłącz cache — opinie muszą być zawsze aktualne. */
 export const dynamic = "force-dynamic";
@@ -38,8 +40,12 @@ const SITE_URL = "https://salon.odart.pl";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const clinic = await getClinicBySlugAsync(slug);
-  if (!clinic) return { title: "Gabinet" };
+  let clinic = await getClinicBySlugAsync(slug);
+  if (!clinic) {
+    const dest = await resolveClinicSlugRedirect(slug);
+    if (dest) permanentRedirect(`/portal/gabinet/${dest}`);
+    return { title: "Gabinet" };
+  }
   const { displayName } = splitCatalogClinicName(clinic.name);
   const titleName = displayName || clinic.name;
   const title = `${titleName} — gabinet kosmetyczny`;
@@ -69,8 +75,12 @@ export default async function PortalClinicPage({
   searchParams?: Promise<{ problem?: string; rezerwacja?: string }>;
 }) {
   const { slug } = await params;
-  const record = await getClinicBySlugAsync(slug);
-  if (!record) notFound();
+  let record = await getClinicBySlugAsync(slug);
+  if (!record) {
+    const dest = await resolveClinicSlugRedirect(slug);
+    if (dest) permanentRedirect(`/portal/gabinet/${dest}`);
+    notFound();
+  }
 
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const claimed = record.id ? await isClinicClaimed(record.id) : false;
@@ -166,13 +176,21 @@ export default async function PortalClinicPage({
     ],
   };
 
+  // Niezweryfikowane: nie publikujemy ulicy z CEIDG (tylko miejscowość).
+  const pageData = !claimed
+    ? {
+        ...data,
+        sidebar: { ...data.sidebar, address: record.city || data.sidebar.address },
+      }
+    : data;
+
   return (
-    <ClinicDataProvider data={{ ...data, sessionInfo, initialOpenBooking, claimed }}>
+    <ClinicDataProvider data={{ ...pageData, sessionInfo, initialOpenBooking, claimed }}>
       <ClinicContactModalProvider>
         <ClinicBookingProvider>
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
           />
           <HeaderPortal />
           <main className="min-h-screen bg-white">

@@ -10,13 +10,13 @@ export type OdartPortfolioItem = {
 
 export const ODART_PORTFOLIO_ITEMS: OdartPortfolioItem[] = [
   {
-    title: "Tablica — ogłoszenia w całej Polsce",
-    host: "tablica.odart.pl",
-    href: "https://tablica.odart.pl/",
+    title: "Polanki Aqua — apartamenty Kołobrzeg",
+    host: "polanki.pl",
+    href: "https://polanki.pl/",
     description:
-      "Portal ogłoszeniowy (rzeczy, usługi, praca): wyszukiwanie, chat, PayU escrow, InPost/Orlen, porównywarka, AI, i18n PL/EN.",
-    tech: ["Next.js", "PostgreSQL", "PayU", "PWA"],
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&q=80",
+      "Strona inwestycji deweloperskiej: apartamenty i penthouse’y nad morzem, oferty, atrakcje kompleksu i kontakt do biura sprzedaży.",
+    tech: ["Next.js", "React", "landing"],
+    image: "https://polanki.pl/showcase/polanki/gfx/hero-budynek.jpg",
   },
   {
     title: "Portal salonu beauty",
