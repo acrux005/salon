@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main, baseline/prod-2026-11-29]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+        env:
+          DATABASE_URL: file:./prisma/ci.db
+          NEXTAUTH_SECRET: ci-build-secret
+          NEXTAUTH_URL: http://127.0.0.1:3000
