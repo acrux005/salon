@@ -71,6 +71,8 @@ export async function buildClinicPageData(record: ClinicRecord): Promise<ClinicP
   const telHref = k?.phone ? `tel:${k.phone.replace(/\s/g, "")}` : "#";
   const address = k?.address ?? record.city;
   const bookHref = k?.bookingUrl ?? "/kontakt";
+  const website = k?.website?.trim() || undefined;
+  const email = k?.email?.trim() || undefined;
 
   const effectsConfig = record.kontakt?.effectsSection;
   const baseEffects = clinicDemo.effects;
@@ -141,6 +143,8 @@ export async function buildClinicPageData(record: ClinicRecord): Promise<ClinicP
       telLabel,
       telHref,
       address,
+      ...(website ? { website } : {}),
+      ...(email ? { email } : {}),
     },
     finalCta: {
       title: "Masz ten problem? Zacznij od konsultacji kwalifikacyjnej.",
@@ -150,6 +154,7 @@ export async function buildClinicPageData(record: ClinicRecord): Promise<ClinicP
       ctaTermsHref: `${bookHref}#terminy`,
       telLabel,
       telHref,
+      ...(website ? { website } : {}),
     },
     about: {
       ...baseAbout,

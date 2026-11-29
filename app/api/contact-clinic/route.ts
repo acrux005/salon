@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getMailFrom, getOdartSmtpTransport } from "@/lib/odartSmtp";
+import { checkContactRateLimit, getClientIp } from "@/lib/contactAntiSpam";
 
 const CONTACT_TO = "biuro@odart.pl";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 /**
  * POST /api/contact-clinic
@@ -15,27 +25,43 @@ export async function POST(req: NextRequest) {
     message?: string;
   };
 
-  const name = body.name?.trim();
-  const email = body.email?.trim();
-  const clinic = body.clinic?.trim();
-  const message = body.message?.trim();
+  const name = body.name?.trim().slice(0, 120);
+  const email = body.email?.trim().slice(0, 200);
+  const clinic = body.clinic?.trim().slice(0, 200);
+  const message = body.message?.trim().slice(0, 8000);
 
   if (!name || !email || !message) {
     return NextResponse.json({ error: "Wypełnij wymagane pola: imię, e-mail i wiadomość." }, { status: 400 });
+  }
+  if (!EMAIL_RE.test(email)) {
+    return NextResponse.json({ error: "Podaj prawidłowy adres e-mail." }, { status: 400 });
+  }
+
+  const ip = getClientIp(req);
+  if (!checkContactRateLimit(ip, email)) {
+    return NextResponse.json(
+      { error: "Zbyt wiele wiadomości. Spróbuj ponownie później." },
+      { status: 429 }
+    );
   }
 
   const subject = clinic
     ? `Zapytanie o współpracę: ${clinic} (${name})`
     : `Zapytanie o współpracę: ${name}`;
 
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safeClinic = clinic ? escapeHtml(clinic) : "";
+  const safeMessage = escapeHtml(message);
+
   const html = `
     <p><strong>Nowe zapytanie o dołączenie do Zabiegi Odart</strong></p>
     <table cellpadding="6" style="font-family:sans-serif;font-size:14px;border-collapse:collapse;">
-      <tr><td style="color:#888">Imię i nazwisko:</td><td><strong>${name}</strong></td></tr>
-      <tr><td style="color:#888">E-mail:</td><td><a href="mailto:${email}">${email}</a></td></tr>
-      ${clinic ? `<tr><td style="color:#888">Gabinet:</td><td>${clinic}</td></tr>` : ""}
+      <tr><td style="color:#888">Imię i nazwisko:</td><td><strong>${safeName}</strong></td></tr>
+      <tr><td style="color:#888">E-mail:</td><td><a href="mailto:${safeEmail}">${safeEmail}</a></td></tr>
+      ${safeClinic ? `<tr><td style="color:#888">Gabinet:</td><td>${safeClinic}</td></tr>` : ""}
     </table>
-    <p style="margin-top:16px;font-size:14px;color:#333;white-space:pre-line;">${message.replace(/</g, "&lt;")}</p>
+    <p style="margin-top:16px;font-size:14px;color:#333;white-space:pre-line;">${safeMessage}</p>
     <hr style="margin-top:24px;border:none;border-top:1px solid #eee;"/>
     <p style="font-size:12px;color:#aaa;">Wiadomość wysłana przez formularz na zabiegi.odart.pl</p>
   `;

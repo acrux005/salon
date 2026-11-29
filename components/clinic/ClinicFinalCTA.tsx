@@ -30,6 +30,16 @@ export function ClinicFinalCTA() {
               Nie mamy jeszcze danych umożliwiających kontakt z gabinetem.
             </p>
           )}
+          {(finalCta as { website?: string }).website ? (
+            <a
+              href={(finalCta as { website?: string }).website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block font-[var(--font-sans)] text-[15px] font-medium text-pink-600 hover:underline"
+            >
+              Strona / rezerwacja online
+            </a>
+          ) : null}
           {clinicSlug ? (
             <p className="mt-6 text-[15px] text-[#4a3f42]">
               Prowadzisz {displayName || profile.name}?{" "}

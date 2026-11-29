@@ -49,8 +49,8 @@ export function OdartPortfolioPage() {
           <p className="text-sm font-medium uppercase tracking-wide text-odart-accent">Moje portfolio</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">Portfolio</h1>
           <p className="mt-6 text-lg text-neutral-400 leading-relaxed">
-            Wybrane realizacje — od aplikacji i stron po UI, branding i produkcję wideo. Wszystko w jednym miejscu,
-            bez przekierowań na zewnętrzne szablony.
+            Zobacz strony internetowe, sklepy i aplikacje, a także projekty UI, branding i produkcję wideo.
+            Opisy pokazują zakres prac; przy wybranych projektach znajdziesz odnośnik do strony lub demo.
           </p>
         </div>
       </section>
@@ -91,7 +91,7 @@ export function OdartPortfolioPage() {
                           rel="noopener noreferrer"
                           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-odart-accent hover:text-orange-300"
                         >
-                          {item.href.startsWith(SITE) ? "Otwórz" : "Zobacz online"}
+                          Zobacz projekt: {item.title} (nowa karta)
                           <ExternalLink className="h-4 w-4" aria-hidden />
                         </a>
                       ) : null}
@@ -103,7 +103,8 @@ export function OdartPortfolioPage() {
           </div>
 
           <div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
-            <p className="text-neutral-400">Masz podobny projekt?</p>
+            <p className="text-neutral-400">Masz podobny projekt? Opisz cel, potrzebne funkcje i planowany termin.</p>
+            <Link href={`${SITE}/strony-internetowe/`} className="mt-4 block font-semibold text-odart-accent hover:text-orange-300">Sprawdź ofertę stron i sklepów internetowych →</Link>
             <Link
               href={`${SITE}/kontakt/`}
               className="mt-4 inline-flex items-center justify-center rounded-lg bg-odart-accent px-8 py-3 font-semibold text-white hover:brightness-110"

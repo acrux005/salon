@@ -50,6 +50,7 @@ function parseKontakt(raw: string): ClinicContact | undefined {
     if (typeof o.email === "string") k.email = o.email;
     if (typeof o.address === "string") k.address = o.address;
     if (typeof o.bookingUrl === "string") k.bookingUrl = o.bookingUrl;
+    if (typeof o.website === "string") k.website = o.website;
     if (typeof o.instagram === "string") k.instagram = o.instagram;
     if (typeof o.facebook === "string") k.facebook = o.facebook;
     const noOrderDaysRaw = o.noOrderDays;

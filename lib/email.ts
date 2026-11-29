@@ -26,6 +26,35 @@ function getTransporter(): nodemailer.Transporter | null {
   });
 }
 
+export async function sendCatalogListingNotify(opts: {
+  subject: string;
+  to: string;
+  text: string;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  const html = `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;">${opts.text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")}</pre>`;
+  if (transporter) {
+    try {
+      await transporter.sendMail({
+        from: MAIL_FROM,
+        to: opts.to,
+        subject: opts.subject,
+        text: opts.text,
+        html,
+      });
+      return true;
+    } catch (e) {
+      console.error("[sendCatalogListingNotify]", e);
+      return false;
+    }
+  }
+  console.log("[sendCatalogListingNotify] Brak SMTP —", opts.subject, "\n", opts.text);
+  return true;
+}
+
 export async function sendVerificationEmail(email: string, token: string): Promise<boolean> {
   const verifyUrl = `${BASE_URL}/portal/verify-email?token=${encodeURIComponent(token)}`;
   const html = `

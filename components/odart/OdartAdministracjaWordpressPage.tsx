@@ -13,7 +13,7 @@ const jsonLd = {
       "@id": `${CANONICAL}#article`,
       headline: "Administracja stron internetowych WordPress",
       datePublished: "2023-11-14",
-      dateModified: "2026-03-23",
+      dateModified: "2026-11-23",
       author: { "@type": "Organization", name: "ODART", url: SITE },
       publisher: {
         "@type": "Organization",
@@ -54,14 +54,18 @@ export function OdartAdministracjaWordpressPage() {
             Kategoria: strony internetowe
           </p>
 
+          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+            <p className="text-lg text-neutral-300">Potrzebujesz kogoś do aktualizacji, kopii zapasowych i naprawy błędów? Zajmuję się techniczną opieką nad stronami i sklepami WordPress. Zakres, częstotliwość prac i czas reakcji ustalamy przed rozpoczęciem współpracy.</p>
+            <Link href={`${SITE}/kontakt/`} className="mt-5 inline-flex rounded-lg bg-odart-accent px-6 py-3 font-semibold text-white hover:brightness-110">Zapytaj o opiekę nad WordPressem</Link>
+            <p className="mt-4 text-sm text-neutral-400">W wiadomości podaj adres strony i opisz problem. Nie przesyłaj haseł w formularzu.</p>
+          </div>
           <p className="mt-8 text-sm font-semibold uppercase tracking-wide text-odart-accent">WordPress</p>
 
           <div className="prose prose-invert prose-headings:scroll-mt-24 prose-p:text-neutral-400 prose-li:text-neutral-400 prose-strong:text-neutral-200 mt-6 max-w-none">
             <h2 className="text-xl font-bold text-white">Kompleksowa obsługa WordPress – Twoje strony w bezpiecznych rękach</h2>
             <p className="lead text-lg text-neutral-300">
-              WordPress, będący platformą obsługującą znaczną część witryn w sieci, jest nie tylko popularnym, ale i potężnym
-              narzędziem do tworzenia stron internetowych. Dlatego budowa solidnej i funkcjonalnej strony na WordPressie
-              powinna być priorytetem dla każdego przedsiębiorcy, który pragnie rozwijać swoją działalność online.
+              Opieka obejmuje uzgodnione aktualizacje WordPressa i wtyczek, kopie zapasowe oraz kontrolę działania strony.
+              Po zmianach sprawdzam kluczowe elementy, takie jak formularz kontaktowy i ścieżka zakupowa.
             </p>
 
             <h3 className="text-lg font-bold text-white mt-10">Utrzymanie strony WordPress</h3>

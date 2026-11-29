@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ODART_SITE_URL } from "@/lib/odartSite";
 import { OdartHotelOpsDemoForm } from "@/components/odart/OdartHotelOpsDemoForm";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE = ODART_SITE_URL;
 const APP = "https://hotel.odart.pl";
@@ -198,7 +199,7 @@ export function OdartHotelOpsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
       />
 
       <div id="top" className="min-h-screen bg-white text-slate-800">

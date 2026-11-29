@@ -30,8 +30,9 @@ export function ClinicUnverifiedNotice({ slug, updatedAt }: Props) {
       </p>
       <p className="mt-2 font-[var(--font-sans)] text-[14px] leading-relaxed text-[#4a3f42]">
         Profil utworzyliśmy na podstawie publicznych danych CEIDG. Właściciel nie potwierdził
-        jeszcze informacji w Salon Odart. Adres, oferta i dostępność usług mogą wymagać
-        aktualizacji.
+        jeszcze informacji w Salon Odart. Publikujemy miejscowość (bez pełnego adresu z rejestru),
+        dopóki lokalizacja gabinetu nie zostanie potwierdzona. Oferta i dostępność usług mogą
+        wymagać aktualizacji.
       </p>
 
       <div className="mt-4 border-t border-amber-200/80 pt-4">

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextFetchEvent, NextRequest } from "next/server";
 import { withAuth } from "next-auth/middleware";
 import { applyRafalKowalkowskiRouting } from "@/lib/rafalKowalkowskiMiddleware";
-import { getSalonMarketingRedirect } from "@/lib/salonSeo";
+import { getOdartSalonPortalRedirect, getSalonMarketingRedirect } from "@/lib/salonSeo";
 import { isGabinetPortalHost, resolveGabinetAppPath } from "@/lib/gabinetPlatform/host";
 import { isGabinetAppPath } from "@/lib/gabinetPlatform/paths";
 import { isAuthorizedGabinetPath } from "@/lib/gabinetPlatform/authGate";
@@ -130,6 +130,8 @@ const authMiddleware = withAuth(
   function middleware(request) {
     const salonIt = getSalonMarketingRedirect(request);
     if (salonIt) return salonIt;
+    const odartPortal = getOdartSalonPortalRedirect(request);
+    if (odartPortal) return odartPortal;
     const rafal = applyRafalKowalkowskiRouting(request);
     if (rafal) return rafal;
     return NextResponse.next();
@@ -172,6 +174,14 @@ const authMiddleware = withAuth(
         ) {
           return !!token;
         }
+        // Dokumenty pacjentów/zwierząt nie mogą być publiczne po samym URL.
+        // Wymagamy sesji; pełna kontrola właściciela — w kolejnym kroku (endpoint pobierania).
+        if (
+          path.startsWith("/uploads/gabinet/documents") ||
+          path.startsWith("/uploads/vet/documents")
+        ) {
+          return !!token;
+        }
         return true;
       },
     },
@@ -203,6 +213,9 @@ export default async function middleware(request: NextRequest, event: NextFetchE
 
 export const config = {
   matcher: [
+    // Obrazy w public zwykle omijają middleware — dokumenty muszą wejść w auth gate.
+    "/uploads/gabinet/documents/:path*",
+    "/uploads/vet/documents/:path*",
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:ico|png|jpg|jpeg|gif|webp|svg|woff2?|css|js)$).*)",
   ],
 };

@@ -8,6 +8,7 @@ import {
   getClinicsOfferingTreatmentAsync,
 } from "@/lib/skinmatch/treatmentsDb";
 import type { TreatmentWithSeo, ClinicOfferingTreatment } from "@/lib/skinmatch/schema";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE_URL = "https://salon.odart.pl";
 
@@ -363,7 +364,7 @@ export default async function PortalZabiegPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
       />
       <HeaderPortal />
       <main>

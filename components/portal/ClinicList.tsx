@@ -6,9 +6,12 @@ import type { ProblemId } from "@/lib/skinmatch/schema";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+export type ClinicListItem = Pick<import("@/lib/skinmatch/schema").ClinicRecord,
+  "id" | "slug" | "name" | "city" | "avatarUrl" | "specializations" | "rating" | "reviewCount">;
+
 interface ClinicListProps {
   city?: string | null;
-  clinics?: import("@/lib/skinmatch/schema").ClinicRecord[];
+  clinics?: ClinicListItem[];
 }
 
 function initials(name: string): string {

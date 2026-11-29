@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "pl_PL",
       type: "article",
       publishedTime: "2023-11-14T00:00:00.000Z",
-      modifiedTime: "2026-03-23T00:00:00.000Z",
+      modifiedTime: "2026-11-23T00:00:00.000Z",
       siteName: "ODART",
     },
   };

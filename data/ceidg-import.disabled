@@ -1,0 +1,4 @@
+CEIDG import/sync DISABLED for salon.odart.pl
+Existing clinics must not sync from CEIDG.
+Created: 2026-11-17
+Remove this file AND pass --allow-new-inserts only if intentionally adding NEW firms (never updates existing).

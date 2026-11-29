@@ -1,14 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { type SkinProfile, VALID_TYP_SKORY } from "@/lib/skinLogic";
+import { getClientIp } from "@/lib/contactAntiSpam";
+import { tryConsume } from "@/lib/rateLimit";
 
 const SYSTEM_PROMPT = `Jesteś asystentem kosmetologicznym. Nie stawiasz diagnozy medycznej. Nie zalecasz leków. Dajesz ogólne sugestie pielęgnacyjne i kierunki zabiegowe.
 Masz użyć tylko listy zabiegów przekazanej w polu treatments – nie wymyślaj innych.
 Odpowiedz wyłącznie poprawnym JSON, bez markdown i bez tekstu przed/po.`;
 
+const MAX_TREATMENTS = 40;
+const MAX_TREATMENT_LEN = 120;
+
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const ip = getClientIp(request);
+    if (!tryConsume(`skin-analysis:ip:${ip}`, 5, 60 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Limit analiz wyczerpany. Spróbuj ponownie później." },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Nieprawidłowe ciało żądania" }, { status: 400 });
+    }
     const { profile, treatments } = body as {
       profile?: SkinProfile;
       treatments?: string[];
@@ -20,6 +36,18 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    if (treatments.length > MAX_TREATMENTS) {
+      return NextResponse.json(
+        { error: `Maksymalnie ${MAX_TREATMENTS} zabiegów na zapytanie.` },
+        { status: 400 }
+      );
+    }
+    const safeTreatments = treatments
+      .filter((t): t is string => typeof t === "string")
+      .map((t) => t.trim().slice(0, MAX_TREATMENT_LEN))
+      .filter(Boolean)
+      .slice(0, MAX_TREATMENTS);
 
     const typ = profile.typ_skory;
     if (!typ || !VALID_TYP_SKORY.includes(typ)) {
@@ -45,7 +73,7 @@ Profil (JSON):
 ${JSON.stringify(profile, null, 2)}
 
 Lista zabiegów do użycia (tylko te możesz polecać):
-${treatments.join("\n")}
+${safeTreatments.join("\n")}
 
 Zwróć JSON z dokładnie tymi polami (bez innych):
 - summary: string (2-3 zdania, Twój profil skóry – krótki opis)

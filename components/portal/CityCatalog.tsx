@@ -155,7 +155,7 @@ export function CityCatalog({
               </div>
               <p className="mt-2 flex items-start gap-1.5 font-[var(--font-sans)] text-[14px] text-[#6F5E64]">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                {streetLine(clinic.address, clinic.city)}
+                {clinic.claimed ? streetLine(clinic.address, clinic.city) : clinic.city}
               </p>
               {clinic.claimed && clinic.categories.length > 0 ? (
                 <p className="mt-2 font-[var(--font-sans)] text-[13px] text-[#4a3f42]">

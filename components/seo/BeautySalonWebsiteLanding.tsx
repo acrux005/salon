@@ -3,6 +3,7 @@ import { HeaderPortal } from "@/components/portal/HeaderPortal";
 import { FooterPortal } from "@/components/portal/FooterPortal";
 import { ContactForm } from "@/app/portal/dla-gabinetow/ContactForm";
 import { Check, Globe, Calendar, Search, Sparkles } from "lucide-react";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE_URL = "https://salon.odart.pl";
 
@@ -95,7 +96,7 @@ export function BeautySalonWebsiteLanding({ audiencePhrase, h1Suffix }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }} />
       <HeaderPortal />
       <main className="bg-white">
         <section className="border-b border-neutral-200/60 bg-gradient-to-b from-pink-50/80 to-white py-16 lg:py-24">

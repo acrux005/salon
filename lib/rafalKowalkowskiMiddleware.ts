@@ -7,11 +7,26 @@ import {
   rafalInternalToLegacyRedirect,
 } from "@/lib/rafalKowalkowskiLegacyRoutes";
 
+/** Katalog beauty należy do salon.odart.pl — nie indeksować / serwować na domenie osobistej. */
+function isSalonPortalPath(pathname: string): boolean {
+  return (
+    pathname === "/portal" ||
+    pathname.startsWith("/portal/") ||
+    pathname === "/zabiegi" ||
+    pathname.startsWith("/zabiegi/")
+  );
+}
+
 export function applyRafalKowalkowskiRouting(request: NextRequest): NextResponse | null {
   const host = request.headers.get("host") ?? "";
   if (!isRafalKowalkowskiPlHost(host)) return null;
 
   const pathname = request.nextUrl.pathname;
+
+  if (isSalonPortalPath(pathname)) {
+    // Katalog beauty nie należy do domeny osobistej — bez 301 na salon (Google indeksował obie domeny).
+    return new NextResponse(null, { status: 410 });
+  }
 
   const legacyRedirect = rafalInternalToLegacyRedirect(pathname);
   if (legacyRedirect) {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PORTAL_SITE_URL, buildPortalJsonLdGraph } from "@/content/portalSeo";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PORTAL_SITE_URL),
@@ -27,7 +28,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   const jsonLd = buildPortalJsonLdGraph();
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }} />
       {children}
     </>
   );

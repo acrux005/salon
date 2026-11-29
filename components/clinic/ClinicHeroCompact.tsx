@@ -42,7 +42,8 @@ export function ClinicHeroCompact() {
               <h1 className="truncate font-[var(--font-sans)] text-xl font-semibold text-[#1F1A1C] sm:text-2xl">
                 {name}
               </h1>
-              {claimed === false && legalName ? (
+              {/* RODO: nazwy rejestrowej z imieniem/nazwiskiem nie pokazujemy na nieprzejętych wizytówkach */}
+              {claimed === true && legalName ? (
                 <p className="mt-1 truncate font-[var(--font-sans)] text-[13px] text-[#6F5E64]">
                   Nazwa rejestrowa: {legalName}
                 </p>

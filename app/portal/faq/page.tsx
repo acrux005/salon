@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HeaderPortal } from "@/components/portal/HeaderPortal";
 import { FooterPortal } from "@/components/portal/FooterPortal";
 import { PORTAL_LOCALE } from "@/content/portalLocale";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE_URL = "https://salon.odart.pl";
 
@@ -60,7 +61,7 @@ export default function PortalFaqPage() {
     <div className="min-h-screen bg-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
       />
       <HeaderPortal />
       <main className="py-16 lg:py-24">

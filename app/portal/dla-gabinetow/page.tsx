@@ -3,6 +3,7 @@ import { HeaderPortal } from "@/components/portal/HeaderPortal";
 import { FooterPortal } from "@/components/portal/FooterPortal";
 import { PORTAL_LOCALE } from "@/content/portalLocale";
 import { ContactForm } from "./ContactForm";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE_URL = "https://salon.odart.pl";
 const CONTACT_EMAIL = "biuro@odart.pl";
@@ -171,7 +172,7 @@ export default function DlaGabinetowPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(JSON_LD) }}
       />
       <HeaderPortal />
       <main>

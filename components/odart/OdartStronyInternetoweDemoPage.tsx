@@ -197,6 +197,10 @@ export function OdartStronyInternetoweDemoPage({
               695 432 415
             </a>
           </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-4">
+            <Link href={`${SITE}/kontakt/`} className="rounded-lg bg-odart-accent px-6 py-3 font-semibold text-white hover:brightness-110">Zapytaj o wycenę strony</Link>
+            <a href="#realizacje" className="rounded-lg border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5">Zobacz przykłady realizacji</a>
+          </div>
           <div className="mx-auto mt-8 grid max-w-3xl gap-3 text-left sm:grid-cols-3">
             {localExamples.map((item) => (
               <a
@@ -226,7 +230,7 @@ export function OdartStronyInternetoweDemoPage({
               href={`${SITE}/kontakt/`}
               className="inline-flex items-center rounded-lg bg-odart-accent px-8 py-3.5 text-[15px] font-semibold text-white hover:brightness-110"
             >
-              Porozmawiajmy o Twojej stronie
+              Zapytaj o zakres i wycenę
               <ChevronRight className="ml-1 h-5 w-5" aria-hidden />
             </Link>
             <Link
@@ -441,7 +445,7 @@ export function OdartStronyInternetoweDemoPage({
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-3xl font-bold text-white sm:text-4xl">Portfolio</h2>
+              <h2 id="realizacje" className="scroll-mt-24 text-3xl font-bold text-white sm:text-4xl">Realizacje stron, sklepów i aplikacji</h2>
               <p className="mt-2 text-neutral-400">Wybrane realizacje</p>
             </div>
             <Link href={ODART_PORTFOLIO_URL} className="text-sm font-semibold text-odart-accent hover:text-orange-300">
@@ -458,7 +462,7 @@ export function OdartStronyInternetoweDemoPage({
                   <span className="text-xs font-medium uppercase tracking-wide text-odart-accent/90">{item.cat}</span>
                   <h3 className="mt-2 text-lg font-semibold text-white group-hover:text-orange-200">{item.title}</h3>
                   <span className="mt-3 inline-flex items-center text-sm text-neutral-500 group-hover:text-odart-accent">
-                    Zobacz <ChevronRight className="ml-1 h-4 w-4" />
+                    Zobacz: {item.title} <ChevronRight className="ml-1 h-4 w-4" />
                   </span>
                 </Link>
             ))}

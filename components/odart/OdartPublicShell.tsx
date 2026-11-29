@@ -17,6 +17,7 @@ import {
 import { rafalPublicHref } from "@/lib/rafalKowalkowskiLegacyRoutes";
 import { OdartResponsiveNav } from "@/components/odart/OdartResponsiveNav";
 import { AppHubStripGate } from "@/components/odart/AppHubStripGate";
+import { safeJsonLdStringify } from "@/lib/seo/safeJsonLd";
 
 const SITE = ODART_SITE_URL;
 
@@ -92,7 +93,7 @@ export function OdartPublicShell({ children, activeNav, jsonLd, locale = "pl" }:
       {jsonLd != null ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
         />
       ) : null}
       <div className="min-h-screen bg-black text-neutral-200">

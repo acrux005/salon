@@ -9,6 +9,7 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
+      { protocol: "https", hostname: "polanki.pl", pathname: "/showcase/**" },
       { protocol: "https", hostname: "odart.pl", pathname: "/wp-content/uploads/**" },
       { protocol: "https", hostname: "www.odart.pl", pathname: "/wp-content/uploads/**" },
       { protocol: "https", hostname: "dev.rafalkowalkowski.pl", pathname: "/demo/**" },
@@ -82,6 +83,17 @@ const nextConfig = {
       {
         source: "/portal/gabinet/:slug/",
         destination: "/portal/gabinet/:slug",
+        permanent: true,
+      },
+      // RODO 2026-11-17: ICEHAIR — usunięcie imienia/nazwiska z URL, zachowanie wizytówki
+      {
+        source: "/portal/gabinet/icehair-gdansk-hanna-kovalova-gdansk",
+        destination: "/portal/gabinet/icehair-gdansk",
+        permanent: true,
+      },
+      {
+        source: "/portal/gabinet/icehair-gdansk-hanna-kovalova-gdansk/:path*",
+        destination: "/portal/gabinet/icehair-gdansk/:path*",
         permanent: true,
       },
       {
@@ -217,6 +229,19 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+          // Bez includeSubDomains — osobne hosty (salon / wet / gabinet) mają własne certy i polityki.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          // Report-Only: nie blokuje; zbiera naruszenia przed twardym CSP.
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value:
+              "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+              "img-src 'self' data: blob: https:; font-src 'self' data:; " +
+              "style-src 'self' 'unsafe-inline'; " +
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+              "connect-src 'self' https: wss:; " +
+              "form-action 'self';",
+          },
         ],
       },
       {
